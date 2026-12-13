@@ -2,36 +2,50 @@ import 'package:flutter_navigation_lab/api_screen.dart';
 import 'package:flutter_navigation_lab/drawer_screen.dart';
 import 'package:flutter_navigation_lab/expansion_panal_screen.dart';
 import 'package:flutter_navigation_lab/shared_preferences_screen.dart';
+import 'package:flutter_navigation_lab/student_manager/student_home_screen.dart';
+import 'package:flutter_navigation_lab/student_manager/student_provider.dart';
 import 'package:flutter_navigation_lab/url_launch_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:localstorage/localstorage.dart';
 
 import 'second_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await initLocalStorage();
+
+  runApp(MyApp(localStorage: localStorage));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final LocalStorage localStorage;
+
+  const MyApp({super.key, required this.localStorage});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Navigation Lab',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
-        useMaterial3: true,
+    return ChangeNotifierProvider(
+      create: (context) => StudentProvider(localStorage: localStorage),
+      child: MaterialApp(
+        title: 'Flutter Navigation Lab',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
+          useMaterial3: true,
+        ),
+        initialRoute: '/',
+        routes: {
+          '/': (context) => const StudentHomeScreen(),
+          '/sharedpreference': (context) => const SharedPreferencesScreen(),
+          '/urllaunch': (context) => const UrlLaunchScreen(),
+          '/apiscreen': (context) => const ApiScreen(),
+          '/home': (context) => const HomeScreen(),
+          '/drawer': (context) => const DrawerScreen(),
+          '/expansionpanal': (context) => const ExpansionPanalScreen(),
+          '/second': (context) => const SecondScreen(),
+        },
       ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SharedPreferencesScreen(),
-        '/urllaunch': (context) => const UrlLaunchScreen(),
-        '/apiscreen': (context) => const ApiScreen(),
-        '/home': (context) => const HomeScreen(),
-        '/drawer': (context) => const DrawerScreen(),
-        '/expansionpanal': (context) => const ExpansionPanalScreen(),
-        '/second': (context) => const SecondScreen(),
-      },
     );
   }
 }
